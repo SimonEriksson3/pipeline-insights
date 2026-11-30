@@ -6,15 +6,12 @@ namespace pipeline_insights.UI
 {
     public static class MainMenu
     {
+        static MenuHelper mh = new MenuHelper();
+
         public static void RunLoop()
         {
             while (true)
             {
-                Console.WriteLine("=======================================================");
-                Console.WriteLine("                   PIPELINE INSIGHTS                   ");
-                Console.WriteLine("=======================================================\n");
-                Console.WriteLine("Please select an option:\n");
-
                 var menuItems = new (string Key, string Title, string Desc)[]
                 {
                 ("1", "Projects",    "Manage projects"),
@@ -25,45 +22,17 @@ namespace pipeline_insights.UI
                 ("6", "Exit",        "Close the application")
                 };
 
-                foreach (var item in menuItems)
+                mh.DisplayMenu("Pipeline Insights", menuItems);
+                int choice = mh.GetMenuSelection(menuItems.Length);
+                Console.Clear();
+                switch (choice)
                 {
-                    Console.ForegroundColor = ConsoleColor.DarkYellow;
-                    Console.Write($"[{item.Key}] ");
-
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write(item.Title.PadRight(14));
-
-                    Console.ForegroundColor = ConsoleColor.DarkGray;
-                    Console.WriteLine($"- {item.Desc}");
+                    case 1:
+                        ProjectMenu.RunLoop();
+                        break;
                 }
-                Console.ResetColor();
-                Console.WriteLine("\n\nSelect an option:");
-                int choice = GetMenuSelection(menuItems.Count());
-                Console.WriteLine($"You selected option {choice}.");
-            }
-        }
-
-        public static int GetMenuSelection(int maxValue)
-        {
-            Console.Write("\n> ");
-            string? input = Console.ReadLine();
-            if (int.TryParse(input, out int selection))
-            {
-                if (selection >= 1 && selection <= maxValue)
-                {
-                    return selection;
-                }
-                else
-                {
-                    Console.WriteLine($"Invalid input. Please enter a number between 1 and {maxValue}.");
-                    return GetMenuSelection(maxValue);
-                }
-            }
-            else
-            {
-                Console.WriteLine("Invalid input. Please enter a number.");
-                return GetMenuSelection(maxValue);
             }
         }
     }
 }
+
