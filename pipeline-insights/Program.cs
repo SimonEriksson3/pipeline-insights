@@ -1,10 +1,12 @@
-﻿namespace pipeline_insights
+﻿using pipeline_insights.UI;
+
+namespace pipeline_insights
 {
     internal class Program
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("Hello, World!");
+            MainMenu.RunLoop();
         }
     }
 }
