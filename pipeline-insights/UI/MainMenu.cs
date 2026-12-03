@@ -30,6 +30,12 @@ namespace pipeline_insights.UI
                     case 1:
                         ProjectMenu.RunLoop();
                         break;
+                    case 2:
+                        PipelineMenu.RunLoop();
+                        break;
+                    case 3:
+                        UsersMenu.RunLoop();
+                        break;
                 }
             }
         }

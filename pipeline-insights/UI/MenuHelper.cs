@@ -27,7 +27,6 @@ namespace pipeline_insights.UI
                 Console.WriteLine($"- {item.Desc}");
             }
             Console.ResetColor();
-            Console.WriteLine("\n\nSelect an option:");
         }
 
         public int GetMenuSelection(int maxValue)
