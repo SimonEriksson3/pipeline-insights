@@ -10,6 +10,7 @@ namespace pipeline_insights.UI
         public static async Task RunLoop()
         {
             var repository = new ProjectRepository();
+            var mh = new MenuHelper();
 
             while (true)
             {
@@ -29,11 +30,7 @@ namespace pipeline_insights.UI
                     case 1:
                         var projects = await repository.GetProjects();
 
-                        foreach(var project in projects)
-                        {
-                            Console.WriteLine(project.Name);
-                        }
-
+                        mh.PrintTable("Projects", projects);
                         Console.ReadKey();
                         break;
                     case 5:
