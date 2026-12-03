@@ -1,12 +1,16 @@
 ﻿
+using pipeline_insights.Data.Repositories;
+
 namespace pipeline_insights.UI
 {
     public static class ProjectMenu
     {
         static MenuHelper mh = new MenuHelper();
 
-        public static void RunLoop()
+        public static async Task RunLoop()
         {
+            var repository = new ProjectRepository();
+
             while (true)
             {
                 var menuItems = new (string Key, string Title, string Desc)[]
@@ -23,11 +27,19 @@ namespace pipeline_insights.UI
                 switch (choice)
                 {
                     case 1:
-                        
+                        var projects = await repository.GetProjects();
+
+                        foreach(var project in projects)
+                        {
+                            Console.WriteLine(project.Name);
+                        }
+
+                        Console.ReadKey();
                         break;
                     case 5:
                         return; //Breaks loop and returns to MainMenu
                 }
+                Console.Clear();
             }
         }
     }

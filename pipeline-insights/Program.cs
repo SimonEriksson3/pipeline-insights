@@ -4,9 +4,10 @@ namespace pipeline_insights
 {
     internal class Program
     {
-        static void Main(string[] args)
+        static async Task Main(string[] args)
         {
-            MainMenu.RunLoop();
+            Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
+            await MainMenu.RunLoop();
         }
     }
 }

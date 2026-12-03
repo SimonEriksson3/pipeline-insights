@@ -9,6 +9,11 @@ namespace pipeline_insights.Models
             Name = name;
             Status = status;
         }
+        
+        public Project()
+        {
+
+        }
 
         public int ProjectId { get; set; }
         public string Name { get; set; }

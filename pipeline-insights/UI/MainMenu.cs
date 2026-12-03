@@ -8,7 +8,7 @@ namespace pipeline_insights.UI
     {
         static MenuHelper mh = new MenuHelper();
 
-        public static void RunLoop()
+        public static async Task RunLoop()
         {
             while (true)
             {
@@ -28,7 +28,7 @@ namespace pipeline_insights.UI
                 switch (choice)
                 {
                     case 1:
-                        ProjectMenu.RunLoop();
+                        await ProjectMenu.RunLoop();
                         break;
                     case 2:
                         PipelineMenu.RunLoop();
