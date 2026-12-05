@@ -18,5 +18,6 @@ namespace pipeline_insights.Models
         public int ProjectId { get; set; }
         public string Name { get; set; }
         public string Status { get; set; }
+        public List<Pipeline> Pipelines { get; set; } = [];
     }
 }
