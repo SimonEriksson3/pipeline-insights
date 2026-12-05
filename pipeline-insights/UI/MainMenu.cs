@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace pipeline_insights.UI
+﻿namespace pipeline_insights.UI
 {
     public static class MainMenu
     {

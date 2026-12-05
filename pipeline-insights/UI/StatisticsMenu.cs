@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace pipeline_insights.UI
+﻿namespace pipeline_insights.UI
 {
     public class StatisticsMenu
     {
@@ -14,9 +10,9 @@ namespace pipeline_insights.UI
             {
                 var menuItems = new (string Key, string Title, string Desc)[]
                 {
-                    ("1", "Project Stats",  "View project statistics"),
-                    ("2", "Pipeline Stats", "View pipeline statistics"),
-                    ("3", "Run Stats",      "View execution statistics"),
+                    ("1", "Project Stats",  "View project and pipeline statistics"),
+                    ("2", "Pipeline Stats", "View pipeline execution statistics"),
+                    ("3", "Run Stats",      "View run results and performance"),
                     ("4", "Step Stats",     "View step performance statistics"),
                     ("5", "Back",           "Return to the main menu")
                 };
