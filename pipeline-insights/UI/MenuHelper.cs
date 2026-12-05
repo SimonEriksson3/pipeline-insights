@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Reflection.PortableExecutable;
-using System.Text;
-
-namespace pipeline_insights.UI
+﻿namespace pipeline_insights.UI
 {
     public class MenuHelper
     {
@@ -30,16 +25,13 @@ namespace pipeline_insights.UI
             Console.ResetColor();
         }
 
-        //Table printing logic courtesy of ChatGPT.
+
+        // Table printing logic courtesy of ChatGPT.
         public void PrintTable<T>(string title, IEnumerable<T> items)
         {
-            const int tableWidth = 55;
+            const int minTableWidth = 55;
 
-            Console.WriteLine(new string('=', tableWidth));
-            int padding = (tableWidth - title.Length) / 2;
-            title = title.ToUpper();
-            Console.WriteLine($"{new string(' ', padding)}{title}");
-
+            // Convert items to a list of objects
             var data = items.Cast<object>().ToList();
 
             if (!data.Any())
@@ -48,46 +40,89 @@ namespace pipeline_insights.UI
                 return;
             }
 
-            var properties = typeof(T).GetProperties();
-            var headers = properties.Select(p => p.Name).ToArray();
+            string[] headers;
+            List<string[]> rows;
 
-            var rows = data.Select(item =>
-                properties.Select(p =>
-                    p.GetValue(item)?.ToString() ?? ""
-                ).ToArray()
-            ).ToList();
+            // Extract headers and rows from Dapper results or regular objects
+            if (data.First() is IDictionary<string, object> firstRow)
+            {
+                // Dapper results
+                headers = firstRow.Keys.ToArray();
 
+                rows = data.Select(item =>
+                {
+                    var row = (IDictionary<string, object>)item;
+
+                    return headers.Select(header =>
+                        row[header]?.ToString() ?? ""
+                    ).ToArray();
+                }).ToList();
+            }
+            else
+            {
+                // Regular C# objects
+                var properties = typeof(T).GetProperties()
+                    .Where(p => p.PropertyType == typeof(string) ||
+                        !typeof(System.Collections.IEnumerable)
+                            .IsAssignableFrom(p.PropertyType))
+                    .ToArray();
+
+                headers = properties.Select(p => p.Name).ToArray();
+
+                rows = data.Select(item =>
+                    properties.Select(p =>
+                        p.GetValue(item)?.ToString() ?? ""
+                    ).ToArray()
+                ).ToList();
+            }
+
+            // Calculate column widths
             int[] widths = headers.Select((header, i) =>
                 Math.Max(header.Length, rows.Max(row => row[i].Length))
             ).ToArray();
 
-            int totalWidth = widths.Sum() + widths.Length * 3;
+            // Calculate total table width
+            int totalWidth = Math.Max(
+                minTableWidth,
+                widths.Sum() + widths.Length * 3
+            );
 
-            // Anpassa tabellen till 55 tecken om det finns utrymme
-            if (totalWidth < tableWidth)
+            // Print title and top dividers
+            int padding = Math.Max(0, (totalWidth - title.Length) / 2);
+
+            Console.WriteLine(new string('=', totalWidth));
+            Console.WriteLine($"{new string(' ', padding)}{title.ToUpper()}");
+            Console.WriteLine(new string('=', totalWidth));
+            Console.WriteLine();
+
+            // Print column headers
+            Console.ForegroundColor = ConsoleColor.Green;
+
+            for (int i = 0; i < headers.Length; i++)
             {
-                widths[widths.Length - 1] += tableWidth - totalWidth;
+                Console.Write(headers[i].PadRight(widths[i] + 3));
             }
 
-            Console.WriteLine(new string('=', tableWidth));
-            Console.WriteLine();
-            Console.ForegroundColor = ConsoleColor.Green;
-            for (int i = 0; i < headers.Length; i++)
-                Console.Write(headers[i].PadRight(widths[i] + 3));
             Console.ResetColor();
-            Console.WriteLine();
-            Console.WriteLine(new string('-', tableWidth));
 
+            Console.WriteLine();
+            Console.WriteLine(new string('-', totalWidth));
+
+            // Print table rows
             foreach (var row in rows)
             {
                 for (int i = 0; i < row.Length; i++)
+                {
                     Console.Write(row[i].PadRight(widths[i] + 3));
+                }
 
                 Console.WriteLine();
             }
 
-            Console.WriteLine(new string('=', tableWidth));
+            // Print bottom divider
+            Console.WriteLine(new string('=', totalWidth));
         }
+
 
 
         public int GetMenuSelection(int maxValue)
