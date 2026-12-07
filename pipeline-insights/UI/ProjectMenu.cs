@@ -89,25 +89,18 @@ namespace pipeline_insights.UI
 
         private static async Task UpdateProject()
         {
-            var projects = await mh.LoadData(repository.GetProjects);
+            var projectToUpdate = await mh.SelectItem(
+                repository.GetProjects,
+                "Projects",
+                "Enter the ID of the project you want to update",
+                p => p.ProjectId
+                );
 
-            if (!projects.Any())
-            {
-                Console.WriteLine("No projects available.");
-                return;
-            }
-
-            mh.PrintTable("Projects", projects);
-            var validIds = projects.Select(p => p.ProjectId);
-            int projectId = mh.GetIdSelection("Enter the ID of the project you want to update", validIds);
-            var projectToUpdate = projects.FirstOrDefault(p => p.ProjectId == projectId);
             if (projectToUpdate == null)
-            {
-                Console.WriteLine($"No project found with ID {projectId}.");
                 return;
-            }
             string newName = mh.GetStringInput($"Enter new name for project '{projectToUpdate.Name}' (leave blank to keep current)", true);
-            string newStatus = mh.GetProjectStatusInput($"Enter new status for project '{projectToUpdate.Status}' (leave blank to keep current)");
+            Console.WriteLine($"\nCurrent status: {projectToUpdate.Status}");
+            string newStatus = mh.GetProjectStatusInput($"Enter new status for project '{projectToUpdate.Name}' or leave blank to keep current");
             if (!string.IsNullOrWhiteSpace(newName))
                 projectToUpdate.Name = newName;
             if (!string.IsNullOrWhiteSpace(newStatus))
@@ -141,21 +134,16 @@ namespace pipeline_insights.UI
 
         private static async Task DeleteProject()
         {
-            var projects = await mh.LoadData(repository.GetProjects);
+            var projectToDelete = await mh.SelectItem(
+                repository.GetProjects,
+                "Projects",
+                "Enter the ID of the project you want to update",
+                p => p.ProjectId
+                );
 
-            if (!projects.Any())
-            {
-                Console.WriteLine("No projects available.");
-                return;
-            }
-
-            mh.PrintTable("Projects", projects);
-            var validIds = projects.Select(p => p.ProjectId);
-            int projectId = mh.GetIdSelection("Enter the ID of the project you want to delete", validIds);
-            var projectToDelete = projects.FirstOrDefault(p => p.ProjectId == projectId);
             if (projectToDelete == null)
             {
-                Console.WriteLine($"No project found with ID {projectId}.");
+                Console.WriteLine("Project not found.");
                 return;
             }
             if (mh.GetConfirmation("Are you sure you want to delete this project?"))
