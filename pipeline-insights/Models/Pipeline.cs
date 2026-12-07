@@ -6,8 +6,8 @@ namespace pipeline_insights.Models
         public Pipeline(int pipelineId, int projectId, string name)
         {
             PipelineId = pipelineId;
-            ProjectId = projectId;
             Name = name;
+            ProjectId = projectId;
         }
 
         public Pipeline()
@@ -15,7 +15,8 @@ namespace pipeline_insights.Models
 
         }
         public int PipelineId { get; set; }
-        public int ProjectId { get; set; }
         public string Name { get; set; }
+        public int ProjectId { get; set; }
+        public string? ProjectName { get; set; }
     }
 }
