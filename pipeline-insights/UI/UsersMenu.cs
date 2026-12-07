@@ -4,7 +4,7 @@
     {
         static MenuHelper mh = new MenuHelper();
 
-        public static void RunLoop()
+        public static async Task RunLoop()
         {
             while (true)
             {
