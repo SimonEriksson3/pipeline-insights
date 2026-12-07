@@ -35,8 +35,9 @@ namespace pipeline_insights.UI
                         mh.PrintTable("Pipelines", pipelines);
                         break;
                     case 2:
-                        var pipelineDetails = await mh.LoadData(repository.GetDetails);
-                        mh.PrintPipelineDetails(pipelineDetails);
+                        //var pipelineDetails = await mh.LoadData(repository.GetDetails);
+                        //mh.PrintPipelineDetails(pipelineDetails);
+                        await mh.Paginate(repository.GetDetails, "Pipeline Details");
                         break;
                     case 3:
                         await CreatePipeline();

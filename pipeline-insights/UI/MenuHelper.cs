@@ -24,7 +24,8 @@ namespace pipeline_insights.UI
             Console.ResetColor();
         }
 
-        public void WriteColored(string text, ConsoleColor color) {
+        public void WriteColored(string text, ConsoleColor color)
+        {
             Console.ForegroundColor = color;
             Console.Write(text);
             Console.ResetColor();
@@ -42,6 +43,19 @@ namespace pipeline_insights.UI
             WriteLineColored("Loading data...", ConsoleColor.DarkGray);
 
             var result = await loadFunction();
+
+            Console.ResetColor();
+            Console.Clear();
+
+            return result;
+        }
+
+        //Overloaded
+        public async Task<T> LoadData<T>(Func<int, int, Task<T>> loadFunction, int page, int pageSize)
+        {
+            WriteLineColored("Loading data...", ConsoleColor.DarkGray);
+
+            var result = await loadFunction(page, pageSize);
 
             Console.ResetColor();
             Console.Clear();
@@ -142,9 +156,52 @@ namespace pipeline_insights.UI
 
                 Console.WriteLine();
             }
-            
+
             // Print bottom divider
             Console.WriteLine(new string('=', totalWidth));
+        }
+
+        public async Task Paginate(Func<int, int, Task<IEnumerable<dynamic>>> loadPage, string title, int pageSize = 10)
+        {
+            int currentPage = 1;
+
+            while (true)
+            {
+                Console.Clear();
+
+                var results = await LoadData(loadPage, currentPage, pageSize);
+
+                PrintTable(title, results);
+
+                Console.WriteLine($"Page: {currentPage}");
+                Console.WriteLine();
+
+                WriteColored("[N]", ConsoleColor.Green);
+                Console.Write(" Next     ");
+
+                WriteColored("[P]", ConsoleColor.Cyan);
+                Console.Write(" Previous     ");
+
+                WriteColored("[B]", ConsoleColor.Red);
+                Console.WriteLine(" Back");
+
+                var choice = Console.ReadKey(true).Key;
+
+                switch (choice)
+                {
+                    case ConsoleKey.N:
+                        if (results.Any()) currentPage++;
+                        break;
+
+                    case ConsoleKey.P:
+                        if (currentPage > 1)
+                            currentPage--;
+                        break;
+
+                    case ConsoleKey.B:
+                        return;
+                }
+            }
         }
 
 

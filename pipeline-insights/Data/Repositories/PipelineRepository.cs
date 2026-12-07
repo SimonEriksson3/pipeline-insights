@@ -23,7 +23,7 @@ namespace pipeline_insights.Data.Repositories
             return pipelines;
         }
 
-        public async Task<IEnumerable<dynamic>> GetDetails()
+        public async Task<IEnumerable<dynamic>> GetDetails(int page, int pageSize)
         {
             const string sql = @"SELECT p.pipeline_id AS PipelineID,
                                  p.project_id AS ProjectID,
@@ -37,10 +37,18 @@ namespace pipeline_insights.Data.Repositories
                                  ON p.pipeline_id = s.pipeline_id
                                  LEFT JOIN Projects pr
                                  ON p.project_id = pr.project_id
-                                 ORDER BY p.pipeline_id, s.step_order";
+                                 ORDER BY p.pipeline_id, s.step_order
+                                 LIMIT @PageSize OFFSET @Offset";
             await using var connection = DatabaseConnection.Connect();
             await connection.OpenAsync();
-            var results = await connection.QueryAsync(sql);
+
+            int offset = (page - 1) * pageSize;
+
+            var results = await connection.QueryAsync(sql,
+                new { PageSize = pageSize,
+                    Offset = offset 
+                });
+
             return results;
         }
 
