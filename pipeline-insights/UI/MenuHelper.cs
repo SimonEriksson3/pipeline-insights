@@ -9,30 +9,37 @@ namespace pipeline_insights.UI
             Console.WriteLine("=================================================================");
             int padding = (65 - title.Length) / 2;
             title = title.ToUpper();
-            Console.ForegroundColor = ConsoleColor.DarkYellow;
-            Console.WriteLine($"{new string(' ', padding)}{title}");
-            Console.ResetColor();
+            WriteLineColored($"{new string(' ', padding)}{title}", ConsoleColor.DarkYellow);
             Console.WriteLine("=================================================================\n");
             Console.WriteLine("Please select an option:\n");
 
             foreach (var item in menuItems)
             {
-                Console.ForegroundColor = ConsoleColor.DarkYellow;
-                Console.Write($"[{item.Key}] ");
+                WriteColored($"[{item.Key}] ", ConsoleColor.DarkYellow);
 
-                Console.ForegroundColor = ConsoleColor.White;
-                Console.Write(item.Title.PadRight(25));
+                WriteColored(item.Title.PadRight(25), ConsoleColor.White);
 
-                Console.ForegroundColor = ConsoleColor.DarkGray;
-                Console.WriteLine($"- {item.Desc}");
+                WriteLineColored($"- {item.Desc}", ConsoleColor.DarkGray);
             }
+            Console.ResetColor();
+        }
+
+        public void WriteColored(string text, ConsoleColor color) {
+            Console.ForegroundColor = color;
+            Console.Write(text);
+            Console.ResetColor();
+        }
+
+        public void WriteLineColored(string text, ConsoleColor color)
+        {
+            Console.ForegroundColor = color;
+            Console.WriteLine(text);
             Console.ResetColor();
         }
 
         public async Task<T> LoadData<T>(Func<Task<T>> loadFunction)
         {
-            Console.ForegroundColor = ConsoleColor.DarkGray;
-            Console.WriteLine("Loading data...");
+            WriteLineColored("Loading data...", ConsoleColor.DarkGray);
 
             var result = await loadFunction();
 
@@ -108,9 +115,7 @@ namespace pipeline_insights.UI
             int padding = Math.Max(0, (totalWidth - title.Length) / 2);
 
             Console.WriteLine(new string('=', totalWidth));
-            Console.ForegroundColor = ConsoleColor.DarkYellow;
-            Console.WriteLine($"{new string(' ', padding)}{title.ToUpper()}");
-            Console.ResetColor();
+            WriteLineColored($"{new string(' ', padding)}{title.ToUpper()}", ConsoleColor.DarkYellow);
             Console.WriteLine(new string('=', totalWidth));
             Console.WriteLine();
 
@@ -137,16 +142,89 @@ namespace pipeline_insights.UI
 
                 Console.WriteLine();
             }
-
+            
             // Print bottom divider
             Console.WriteLine(new string('=', totalWidth));
         }
 
+
+        public void PrintPipelineDetails(IEnumerable<dynamic> pipelines)
+        {
+            var data = pipelines.ToList();
+
+            if (!data.Any())
+            {
+                Console.WriteLine("No pipelines found.");
+                return;
+            }
+
+            int? currentPipelineId = null;
+
+            foreach (var row in data)
+            {
+                int pipelineId = (int)row.PipelineID;
+
+                // Print pipeline information when a new pipeline is encountered
+                if (currentPipelineId != pipelineId)
+                {
+                    if (currentPipelineId != null)
+                    {
+                        Console.ResetColor();
+                        Console.WriteLine(new string('-', 55));
+                    }
+                    currentPipelineId = pipelineId;
+
+                    Console.WriteLine();
+                    //Console.WriteLine($"Pipeline: {row.PipelineName} (ID: {pipelineId})");
+                    Console.Write("Pipeline: ");
+                    WriteColored(row.PipelineName, ConsoleColor.DarkYellow);
+                    Console.Write($" (ID: {pipelineId}) \n");
+                    Console.WriteLine($"Project: {row.ProjectName} (ID: {row.ProjectID})");
+                    Console.WriteLine("Steps:");
+                }
+                Console.ForegroundColor = ConsoleColor.DarkGray;
+                // A LEFT JOIN returns NULL when a pipeline has no steps
+                if (row.StepID != null)
+                {
+                    Console.WriteLine(
+                        $"  {row.StepOrder}. {row.StepName} (ID: {row.StepID})"
+                    );
+                }
+                else
+                {
+                    Console.WriteLine("  No steps assigned.");
+                }
+            }
+            Console.ResetColor();
+            Console.WriteLine(new string('=', 55));
+        }
+
+
         public void PrintError(string message)
         {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine(message);
-            Console.ResetColor();
+            WriteLineColored(message, ConsoleColor.Red);
+        }
+
+        public async Task<T?> SelectItem<T>(
+            Func<Task<IEnumerable<T>>> loadData,
+            string title,
+            string prompt,
+            Func<T, int> getId)
+        {
+            var items = await LoadData(loadData);
+
+            if (!items.Any())
+            {
+                Console.WriteLine($"No {title.ToLower()} available.");
+                return default;
+            }
+
+            PrintTable(title, items);
+
+            var validIds = items.Select(getId);
+            int selectedId = GetIdSelection(prompt, validIds);
+
+            return items.FirstOrDefault(item => getId(item) == selectedId);
         }
 
         public string GetStringInput(string prompt, bool allowEmpty = false)
@@ -167,6 +245,27 @@ namespace pipeline_insights.UI
                         return "";
                     }
                     Console.WriteLine("Invalid input. Please enter a non-empty string.");
+                }
+            }
+        }
+
+        public int GetIntInput(string prompt, bool allowBlank)
+        {
+            while (true)
+            {
+                Console.Write($"\n{prompt}: ");
+                string? input = Console.ReadLine();
+                if (allowBlank && string.IsNullOrWhiteSpace(input))
+                {
+                    return -1; // Return -1 to indicate that the user wants to keep the current value
+                }
+                if (int.TryParse(input, out int result))
+                {
+                    return result;
+                }
+                else
+                {
+                    Console.WriteLine("Invalid input. Please enter a valid integer.");
                 }
             }
         }
