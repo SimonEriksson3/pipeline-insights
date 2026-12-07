@@ -27,10 +27,10 @@
                         await ProjectMenu.RunLoop();
                         break;
                     case 2:
-                        PipelineMenu.RunLoop();
+                        await PipelineMenu.RunLoop();
                         break;
                     case 3:
-                        UsersMenu.RunLoop();
+                        await UsersMenu.RunLoop();
                         break;
                 }
             }
