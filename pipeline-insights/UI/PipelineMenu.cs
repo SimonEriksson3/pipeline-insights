@@ -35,10 +35,9 @@ namespace pipeline_insights.UI
                         mh.PrintTable("Pipelines", pipelines);
                         break;
                     case 2:
-                        //var pipelineDetails = await mh.LoadData(repository.GetDetails);
-                        //mh.PrintPipelineDetails(pipelineDetails);
-                        await mh.Paginate(repository.GetDetails, "Pipeline Details");
-                        break;
+                        await mh.PaginatePipelineDetails(repository.GetDetails, repository.GetPipelineDetailsCount, "Pipeline Details", 10);
+                        skipPause = true;
+                        break; 
                     case 3:
                         await CreatePipeline();
                         break;
@@ -253,7 +252,7 @@ namespace pipeline_insights.UI
             while (true)
             {
                 Console.Clear();
-                mh.DisplayMenu("Manage steps", menuItems);
+                mh.DisplayMenu($"Manage steps for pipeline '{pipeline.Name}'", menuItems);
 
                 int choice = mh.GetMenuSelection(menuItems.Length);
 

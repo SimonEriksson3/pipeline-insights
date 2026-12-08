@@ -52,6 +52,21 @@ namespace pipeline_insights.Data.Repositories
             return results;
         }
 
+        public async Task<int> GetPipelineDetailsCount()
+        {
+            const string sql = @"SELECT COUNT(*) 
+                FROM Pipelines p
+                LEFT JOIN PipelineSteps s
+                ON p.pipeline_id = s.pipeline_id 
+                LEFT JOIN Projects pr
+                ON p.project_id = pr.project_id";
+
+            await using var connection = DatabaseConnection.Connect();
+            await connection.OpenAsync();
+
+            return await connection.ExecuteScalarAsync<int>(sql);
+        }
+
         public async Task<int> UpdatePipeline(Pipeline pipeline)
         {
             const string sql = @"UPDATE Pipelines AS p
