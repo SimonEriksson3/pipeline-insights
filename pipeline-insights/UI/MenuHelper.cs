@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.Net.Mail;
 
 namespace pipeline_insights.UI
 {
@@ -134,14 +135,10 @@ namespace pipeline_insights.UI
             Console.WriteLine();
 
             // Print column headers
-            Console.ForegroundColor = ConsoleColor.Green;
-
             for (int i = 0; i < headers.Length; i++)
             {
-                Console.Write(headers[i].PadRight(widths[i] + 3));
+                WriteColored(headers[i].PadRight(widths[i] + 3), ConsoleColor.Green);
             }
-
-            Console.ResetColor();
 
             Console.WriteLine();
             Console.WriteLine(new string('-', totalWidth));
@@ -151,7 +148,12 @@ namespace pipeline_insights.UI
             {
                 for (int i = 0; i < row.Length; i++)
                 {
-                    Console.Write(row[i].PadRight(widths[i] + 3));
+                    if (i == 0)
+                    {
+                        WriteColored(row[i].PadRight(widths[i] + 3), ConsoleColor.Green);
+                        continue;
+                    }
+                    WriteColored(row[i].PadRight(widths[i] + 3), ConsoleColor.White);
                 }
 
                 Console.WriteLine();
@@ -190,7 +192,69 @@ namespace pipeline_insights.UI
                 switch (choice)
                 {
                     case ConsoleKey.N:
-                        if (results.Any()) currentPage++;
+                        var nextPage = await LoadData(loadPage, currentPage + 1, pageSize);
+
+                        if (nextPage.Any())
+                        {
+                            currentPage++;
+                        }
+                        break;
+
+                    case ConsoleKey.P:
+                        if (currentPage > 1)
+                            currentPage--;
+                        break;
+
+                    case ConsoleKey.B:
+                        return;
+                }
+            }
+        }
+
+        public async Task PaginatePipelineDetails(
+    Func<int, int, Task<IEnumerable<dynamic>>> getPage,
+    Func<Task<int>> getCount,
+    string title,
+    int pageSize = 3)
+        {
+            WriteLineColored("Loading data...", ConsoleColor.DarkGray);
+            int totalItems = await getCount();
+
+            if (totalItems == 0)
+            {
+                Console.WriteLine("No pipelines found.");
+                return;
+            }
+
+            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+            int currentPage = 1;
+
+            while (true)
+            {
+                Console.Clear();
+
+                var pipelineDetails = await getPage(currentPage, pageSize);
+
+                PrintPipelineDetails(pipelineDetails);
+
+                Console.WriteLine($"\nPage {currentPage} of {totalPages}");
+
+                WriteColored("[N]", ConsoleColor.Green);
+                Console.Write(" Next     ");
+
+                WriteColored("[P]", ConsoleColor.Cyan);
+                Console.Write(" Previous     ");
+
+                WriteColored("[B]", ConsoleColor.Red);
+                Console.WriteLine(" Back");
+
+                ConsoleKey key = Console.ReadKey(true).Key;
+
+                switch (key)
+                {
+                    case ConsoleKey.N:
+                        if (currentPage < totalPages)
+                            currentPage++;
                         break;
 
                     case ConsoleKey.P:
@@ -226,12 +290,11 @@ namespace pipeline_insights.UI
                 {
                     if (currentPipelineId != null)
                     {
-                        Console.ResetColor();
                         Console.WriteLine(new string('-', 55));
+                        Console.WriteLine();
                     }
                     currentPipelineId = pipelineId;
 
-                    Console.WriteLine();
                     //Console.WriteLine($"Pipeline: {row.PipelineName} (ID: {pipelineId})");
                     Console.Write("Pipeline: ");
                     WriteColored(row.PipelineName, ConsoleColor.DarkYellow);
@@ -239,12 +302,13 @@ namespace pipeline_insights.UI
                     Console.WriteLine($"Project: {row.ProjectName} (ID: {row.ProjectID})");
                     Console.WriteLine("Steps:");
                 }
-                Console.ForegroundColor = ConsoleColor.DarkGray;
+                
                 // A LEFT JOIN returns NULL when a pipeline has no steps
                 if (row.StepID != null)
                 {
-                    Console.WriteLine(
-                        $"  {row.StepOrder}. {row.StepName} (ID: {row.StepID})"
+                    WriteLineColored(
+                        $"  {row.StepOrder}. {row.StepName} (ID: {row.StepID})",
+                        ConsoleColor.DarkGray
                     );
                 }
                 else
@@ -303,6 +367,35 @@ namespace pipeline_insights.UI
                     }
                     Console.WriteLine("Invalid input. Please enter a non-empty string.");
                 }
+            }
+        }
+
+        public string GetEmailInput(string prompt, bool allowEmpty = false)
+        {
+            while (true)
+            {
+                Console.Write($"\n{prompt}: ");
+                string? input = Console.ReadLine();
+
+                if (string.IsNullOrWhiteSpace(input))
+                {
+                    if (allowEmpty)
+                    {
+                        return "";
+                    }
+
+                    PrintError("Invalid input. Please enter an email address.");
+                    continue;
+                }
+
+                input = input.Trim();
+
+                if (IsValidEmail(input))
+                {
+                    return input;
+                }
+
+                Console.WriteLine("Invalid email address. Please enter a valid email.");
             }
         }
 
@@ -406,6 +499,20 @@ namespace pipeline_insights.UI
                 {
                     Console.WriteLine("Invalid input. Please enter a number.");
                 }
+            }
+        }
+
+        public bool IsValidEmail(string email)
+        {
+            //Tillåter t.ex test@example men skitsamma.
+            try
+            {
+                var address = new MailAddress(email);
+                return address.Address == email;
+            }
+            catch (FormatException)
+            {
+                return false;
             }
         }
     }
