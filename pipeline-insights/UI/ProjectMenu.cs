@@ -26,6 +26,7 @@ namespace pipeline_insights.UI
                 };
                 mh.DisplayMenu("Projects", menuItems);
                 int choice = mh.GetMenuSelection(menuItems.Length);
+                bool skipPause = false;
                 Console.Clear();
                 switch (choice)
                 {
@@ -35,6 +36,7 @@ namespace pipeline_insights.UI
                         break;
                     case 2:
                         await mh.Paginate(repository.GetDetails, "Project Details");
+                        skipPause = true;
                         break;
                     case 3:
                         await CreateProject();
@@ -48,8 +50,11 @@ namespace pipeline_insights.UI
                     case 6:
                         return; //Breaks loop and returns to MainMenu
                 }
-                Console.WriteLine("Press any key to continue..");
-                Console.ReadKey();
+                if (!skipPause)
+                {
+                    Console.WriteLine("Press any key to continue..");
+                    Console.ReadKey();
+                }
                 Console.Clear();
             }
         }
