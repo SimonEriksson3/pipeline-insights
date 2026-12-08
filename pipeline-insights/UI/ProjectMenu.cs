@@ -19,10 +19,11 @@ namespace pipeline_insights.UI
                 {
                     ("1", "View Projects",   "Display all projects"),
                     ("2", "View Project Details", "See projects and its pipelines"),
-                    ("3", "Create Project",  "Add a new project"),
-                    ("4", "Update Project",  "Edit an existing project"),
-                    ("5", "Delete Project",  "Remove a project"),
-                    ("6", "Back",            "Return to the main menu")
+                    ("3", "Search Projects", "Search projects by keyword"),
+                    ("4", "Create Project",  "Add a new project"),
+                    ("5", "Update Project",  "Edit an existing project"),
+                    ("6", "Delete Project",  "Remove a project"),
+                    ("7", "Back",            "Return to the main menu")
                 };
                 mh.DisplayMenu("Projects", menuItems);
                 int choice = mh.GetMenuSelection(menuItems.Length);
@@ -39,15 +40,18 @@ namespace pipeline_insights.UI
                         skipPause = true;
                         break;
                     case 3:
-                        await CreateProject();
+                        await SearchProject();
                         break;
                     case 4:
-                        await UpdateProject();
+                        await CreateProject();
                         break;
                     case 5:
-                        await DeleteProject();
+                        await UpdateProject();
                         break;
                     case 6:
+                        await DeleteProject();
+                        break;
+                    case 7:
                         return; //Breaks loop and returns to MainMenu
                 }
                 if (!skipPause)
@@ -57,6 +61,17 @@ namespace pipeline_insights.UI
                 }
                 Console.Clear();
             }
+        }
+
+        private static async Task SearchProject()
+        {
+            string keyword = mh.GetStringInput("Enter a keyword to search for (matches anywhere in the name)");
+
+            var results = await mh.LoadData(
+                () => repository.SearchProjects(keyword)
+                );
+
+            mh.PrintTable($"Search Results For '{keyword}'", results);
         }
 
         private static async Task CreateProject()

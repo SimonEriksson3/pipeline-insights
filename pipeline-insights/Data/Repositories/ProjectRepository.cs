@@ -42,6 +42,23 @@ namespace pipeline_insights.Data.Repositories
             return results;
         }
 
+        public async Task<IEnumerable<Project>> SearchProjects(string keyword)
+        {
+            const string sql = @"
+                SELECT p.project_id, p.name, p.status
+                FROM Projects AS p
+                WHERE p.name LIKE CONCAT('%', @Keyword, '%')
+                ORDER BY p.name;";
+
+            await using var connection = DatabaseConnection.Connect();
+            await connection.OpenAsync();
+
+            return await connection.QueryAsync<Project>(
+                sql,
+                new { Keyword = keyword }
+            );
+        }
+
         public async Task<int> AddProject(Project project)
         {
             const string sql = @"

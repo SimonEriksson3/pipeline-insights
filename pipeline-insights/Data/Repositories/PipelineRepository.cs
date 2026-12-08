@@ -10,8 +10,8 @@ namespace pipeline_insights.Data.Repositories
         {
             await using var connection = DatabaseConnection.Connect();
             await connection.OpenAsync();
-            const string sql = @"SELECT 
-                p.pipeline_id AS PipelineID, 
+            const string sql = @"
+                SELECT p.pipeline_id AS PipelineID, 
                 p.name AS Name, 
                 p.project_id AS ProjectID, 
                 pr.name AS ProjectName
@@ -25,7 +25,8 @@ namespace pipeline_insights.Data.Repositories
 
         public async Task<IEnumerable<dynamic>> GetDetails(int page, int pageSize)
         {
-            const string sql = @"SELECT p.pipeline_id AS PipelineID,
+
+            /*const string sql = @"SELECT p.pipeline_id AS PipelineID,
                                  p.project_id AS ProjectID,
                                  p.name AS PipelineName,
                                  pr.name AS ProjectName,
@@ -38,7 +39,13 @@ namespace pipeline_insights.Data.Repositories
                                  LEFT JOIN Projects pr
                                  ON p.project_id = pr.project_id
                                  ORDER BY p.pipeline_id, s.step_order
-                                 LIMIT @PageSize OFFSET @Offset";
+                                 LIMIT @PageSize OFFSET @Offset";*/
+            const string sql = @"
+                SELECT * 
+                FROM PipelineDetails
+                ORDER BY PipelineID, StepOrder
+                LIMIT @PageSize OFFSET @Offset";
+
             await using var connection = DatabaseConnection.Connect();
             await connection.OpenAsync();
 
@@ -54,7 +61,8 @@ namespace pipeline_insights.Data.Repositories
 
         public async Task<int> GetPipelineDetailsCount()
         {
-            const string sql = @"SELECT COUNT(*) 
+            const string sql = @"
+                SELECT COUNT(*) 
                 FROM Pipelines p
                 LEFT JOIN PipelineSteps s
                 ON p.pipeline_id = s.pipeline_id 
@@ -67,9 +75,28 @@ namespace pipeline_insights.Data.Repositories
             return await connection.ExecuteScalarAsync<int>(sql);
         }
 
+        public async Task<IEnumerable<Pipeline>> SearchPipelines(string keyword)
+        {
+            const string sql = @"
+                SELECT p.pipeline_id, p.name, p.project_id, pr.name AS ProjectName 
+                FROM Pipelines AS p
+                LEFT JOIN Projects AS pr ON pr.project_id = p.project_id
+                WHERE p.name LIKE CONCAT('%', @Keyword, '%')
+                ORDER BY p.name;";
+
+            await using var connection = DatabaseConnection.Connect();
+            await connection.OpenAsync();
+
+            return await connection.QueryAsync<Pipeline>(
+                sql,
+                new { Keyword = keyword }
+            );
+        }
+
         public async Task<int> UpdatePipeline(Pipeline pipeline)
         {
-            const string sql = @"UPDATE Pipelines AS p
+            const string sql = @"
+                UPDATE Pipelines AS p
                 SET p.name = @Name, p.project_id = @ProjectId
                 WHERE p.pipeline_id = @PipelineId;";
 
@@ -92,7 +119,8 @@ namespace pipeline_insights.Data.Repositories
 
         public async Task<int> DeletePipeline(Pipeline pipeline)
         {
-            const string sql = @"DELETE FROM Pipelines AS p
+            const string sql = @"
+                DELETE FROM Pipelines AS p
                 WHERE p.pipeline_id = @PipelineId;";
 
             await using var connection = DatabaseConnection.Connect();
@@ -103,8 +131,8 @@ namespace pipeline_insights.Data.Repositories
 
         public async Task<IEnumerable<PipelineStep>> GetStepsForPipeline(Pipeline pipeline)
         {
-            const string sql = @"SELECT 
-                s.step_id AS StepID, 
+            const string sql = @"
+                SELECT s.step_id AS StepID, 
                 s.pipeline_id AS PipelineID, 
                 s.step_name AS StepName, 
                 s.step_order AS StepOrder
@@ -121,7 +149,8 @@ namespace pipeline_insights.Data.Repositories
 
         public async Task<int> DeleteStep(PipelineStep step)
         {
-            const string sql = @"DELETE FROM PipelineSteps AS p 
+            const string sql = @"
+                DELETE FROM PipelineSteps AS p 
                 WHERE p.pipeline_id = @PipelineId
                 AND p.step_id = @StepId";
 
@@ -134,7 +163,8 @@ namespace pipeline_insights.Data.Repositories
 
         public async Task<int> UpdateStep(PipelineStep step)
         {
-            const string sql = @"Update PipelineSteps AS s
+            const string sql = @"
+               Update PipelineSteps AS s
                SET s.step_name = @StepName, s.step_order = @StepOrder
                WHERE s.step_id = @StepId;";
 
@@ -148,7 +178,8 @@ namespace pipeline_insights.Data.Repositories
 
         public async Task<int> AddSteps(PipelineStep step)
         {
-            const string sql = @"INSERT INTO PipelineSteps (pipeline_id, step_name, step_order)
+            const string sql = @"
+                INSERT INTO PipelineSteps (pipeline_id, step_name, step_order)
                 VALUES(@PipelineId, @StepName, @StepOrder);";
 
             await using var connection = DatabaseConnection.Connect();
@@ -168,15 +199,16 @@ namespace pipeline_insights.Data.Repositories
 
             try
             {
-                const string tempOrderSql = @"SELECT 
+                const string tempOrderSql = @"
+                    SELECT 
                     COALESCE(MAX(step_order), 0) + 1
                     FROM PipelineSteps
                     WHERE pipeline_id = @PipelineId;";
 
                 int tempOrder = await connection.ExecuteScalarAsync<int>(tempOrderSql, new { firstStep.PipelineId }, transaction);
 
-                const string updateSql = @"UPDATE
-                    PipelineSteps
+                const string updateSql = @"
+                    UPDATE PipelineSteps
                     SET step_order = @StepOrder
                     WHERE pipeline_id = @PipelineId
                     AND step_id = @StepId;";

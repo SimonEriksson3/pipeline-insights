@@ -18,11 +18,12 @@ namespace pipeline_insights.UI
                 {
                     ("1", "View Users",    "Display all users"),
                     ("2", "View User Projects",   "See projects assigned to users"),
-                    ("3", "Create User",   "Add a new user"),
-                    ("4", "Update User",   "Edit an existing user"),
-                    ("5", "Delete User",   "Remove a user"),
-                    ("6", "Manage User Projects", "View and manage user projects"),
-                    ("7", "Back",          "Return to the main menu")
+                    ("3", "Search Users", "Search users by keyword"),
+                    ("4", "Create User",   "Add a new user"),
+                    ("5", "Update User",   "Edit an existing user"),
+                    ("6", "Delete User",   "Remove a user"),
+                    ("7", "Manage User Projects", "View and manage user projects"),
+                    ("8", "Back",          "Return to the main menu")
                 };
                 mh.DisplayMenu("Users", menuItems);
                 int choice = mh.GetMenuSelection(menuItems.Length);
@@ -39,19 +40,22 @@ namespace pipeline_insights.UI
                         skipPause = true;
                         break;
                     case 3:
-                        await CreateUser();
+                        await SearchUsers();
                         break;
                     case 4:
-                        await UpdateUser();
+                        await CreateUser();
                         break;
                     case 5:
-                        await DeleteUser();
+                        await UpdateUser();
                         break;
                     case 6:
+                        await DeleteUser();
+                        break;
+                    case 7:
                         await ManageUserProjects();
                         skipPause = true;
                         break;
-                    case 7:
+                    case 8:
                         return; //Breaks loop and returns to MainMenu
                 }
                 if (!skipPause)
@@ -240,6 +244,17 @@ namespace pipeline_insights.UI
             {
                 mh.PrintError($"Error assigning project: {ex.Message}");
             }
+        }
+
+        private static async Task SearchUsers()
+        {
+            string keyword = mh.GetStringInput("Enter a keyword to search for (matches anywhere in the name)");
+
+            var results = await mh.LoadData(
+                () => repository.SearchUsers(keyword)
+                );
+
+            mh.PrintTable($"Search Results For '{keyword}'", results);
         }
 
         private static async Task DeleteUser()

@@ -18,11 +18,12 @@ namespace pipeline_insights.UI
                 {
                     ("1", "View Pipelines",  "Display all pipelines"),
                     ("2", "View Pipeline Details","See pipeline and its steps"),
-                    ("3", "Create Pipeline", "Add a new pipeline"),
-                    ("4", "Update Pipeline", "Edit an existing pipeline"),
-                    ("5", "Delete Pipeline", "Remove a pipeline"),
-                    ("6", "Manage Steps",    "View and manage pipeline steps"),
-                    ("7", "Back",            "Return to the main menu")
+                    ("3", "Search Pipelines", "Search pipelines by keyword"),
+                    ("4", "Create Pipeline", "Add a new pipeline"),
+                    ("5", "Update Pipeline", "Edit an existing pipeline"),
+                    ("6", "Delete Pipeline", "Remove a pipeline"),
+                    ("7", "Manage Steps",    "View and manage pipeline steps"),
+                    ("8", "Back",            "Return to the main menu")
                 };
                 mh.DisplayMenu("Pipelines", menuItems);
                 int choice = mh.GetMenuSelection(menuItems.Length);
@@ -37,21 +38,24 @@ namespace pipeline_insights.UI
                     case 2:
                         await mh.PaginatePipelineDetails(repository.GetDetails, repository.GetPipelineDetailsCount, "Pipeline Details", 10);
                         skipPause = true;
-                        break; 
+                        break;
                     case 3:
-                        await CreatePipeline();
+                        await SearchPipelines();
                         break;
                     case 4:
-                        await UpdatePipeline();
+                        await CreatePipeline();
                         break;
                     case 5:
-                        await DeletePipeline();
+                        await UpdatePipeline();
                         break;
                     case 6:
+                        await DeletePipeline();
+                        break;
+                    case 7:
                         await ManageSteps();
                         skipPause = true;
                         break;
-                    case 7:
+                    case 8:
                         return; //Breaks loop and returns to MainMenu
                 }
                 if (!skipPause)
@@ -61,6 +65,17 @@ namespace pipeline_insights.UI
                 }
                 Console.Clear();
             }
+        }
+
+        private static async Task SearchPipelines()
+        {
+            string keyword = mh.GetStringInput("Enter a keyword to search for (matches anywhere in the name)");
+
+            var results = await mh.LoadData(
+                () => repository.SearchPipelines(keyword)
+                );
+
+            mh.PrintTable($"Search Results For '{keyword}'", results);
         }
 
         private static async Task CreatePipeline()
