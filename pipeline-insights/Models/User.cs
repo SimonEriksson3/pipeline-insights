@@ -6,11 +6,16 @@ namespace pipeline_insights.Models
         public User(int userId, string username, string email)
         {
             UserId = userId;
-            Name = username;
+                Username = username;
             Email = email;
         }
+
+        public User()
+        {
+
+        }
         public int UserId { get; set; }
-        public string Name { get; set; }
+        public string Username { get; set; }
         public string Email { get; set; }
     }
 }
