@@ -36,7 +36,7 @@ namespace pipeline_insights.UI
                         mh.PrintTable("Pipelines", pipelines);
                         break;
                     case 2:
-                        await mh.PaginatePipelineDetails(repository.GetDetails, repository.GetPipelineDetailsCount, "Pipeline Details", 10);
+                        await PaginatePipelineDetails(repository.GetDetails, repository.GetPipelineDetailsCount, "Pipeline Details", 10);
                         skipPause = true;
                         break;
                     case 3:
@@ -527,6 +527,130 @@ namespace pipeline_insights.UI
                 Console.WriteLine(
                     $"{step.StepOrder}. {step.StepName}");
             }
+        }
+
+        public static async Task PaginatePipelineDetails(
+    Func<int, int, Task<IEnumerable<dynamic>>> getPage,
+    Func<Task<int>> getCount,
+    string title,
+    int pageSize = 3)
+        {
+            mh.WriteLineColored("Loading data...", ConsoleColor.DarkGray);
+
+            int totalItems = await getCount();
+
+            if (totalItems == 0)
+            {
+                Console.WriteLine("No pipelines found.");
+                return;
+            }
+
+            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+            int currentPage = 1;
+
+            while (true)
+            {
+                Console.Clear();
+
+                var pipelineDetails = await getPage(currentPage, pageSize);
+
+                PrintPipelineDetails(pipelineDetails);
+
+                Console.WriteLine($"\nPage {currentPage} of {totalPages}");
+
+                mh.WriteColored("[N]", ConsoleColor.Green);
+                Console.Write(" Next     ");
+
+                mh.WriteColored("[P]", ConsoleColor.Cyan);
+                Console.Write(" Previous     ");
+
+                mh.WriteColored("[B]", ConsoleColor.Red);
+                Console.WriteLine(" Back");
+
+                // Läs in val tills användaren faktiskt byter sida eller lämnar menyn
+                while (true)
+                {
+                    ConsoleKey key = Console.ReadKey(true).Key;
+
+                    switch (key)
+                    {
+                        case ConsoleKey.N:
+                            if (currentPage < totalPages)
+                            {
+                                currentPage++;
+                                break;
+                            }
+                            continue;
+                        case ConsoleKey.P:
+                            if (currentPage > 1)
+                            {
+                                currentPage--;
+                                break;
+                            }
+                            continue;
+                        case ConsoleKey.B:
+                            Console.Clear();
+                            return;
+
+                        default:
+                            continue;
+                    }
+
+                    break;
+                }
+            }
+        }
+
+
+        public static void PrintPipelineDetails(IEnumerable<dynamic> pipelines)
+        {
+            var data = pipelines.ToList();
+
+            if (!data.Any())
+            {
+                Console.WriteLine("No pipelines found.");
+                return;
+            }
+
+            int? currentPipelineId = null;
+
+            foreach (var row in data)
+            {
+                int pipelineId = (int)row.PipelineID;
+
+                // Print pipeline information when a new pipeline is encountered
+                if (currentPipelineId != pipelineId)
+                {
+                    if (currentPipelineId != null)
+                    {
+                        Console.WriteLine(new string('-', 55));
+                        Console.WriteLine();
+                    }
+                    currentPipelineId = pipelineId;
+
+                    //Console.WriteLine($"Pipeline: {row.PipelineName} (ID: {pipelineId})");
+                    Console.Write("Pipeline: ");
+                    mh.WriteColored(row.PipelineName, ConsoleColor.DarkYellow);
+                    Console.Write($" (ID: {pipelineId}) \n");
+                    Console.WriteLine($"Project: {row.ProjectName} (ID: {row.ProjectID})");
+                    Console.WriteLine("Steps:");
+                }
+
+                // A LEFT JOIN returns NULL when a pipeline has no steps
+                if (row.StepID != null)
+                {
+                    mh.WriteLineColored(
+                        $"  {row.StepOrder}. {row.StepName} (ID: {row.StepID})",
+                        ConsoleColor.DarkGray
+                    );
+                }
+                else
+                {
+                    Console.WriteLine("  No steps assigned.");
+                }
+            }
+            Console.ResetColor();
+            Console.WriteLine(new string('=', 55));
         }
     }
 }

@@ -211,114 +211,7 @@ namespace pipeline_insights.UI
             }
         }
 
-        public async Task PaginatePipelineDetails(
-    Func<int, int, Task<IEnumerable<dynamic>>> getPage,
-    Func<Task<int>> getCount,
-    string title,
-    int pageSize = 3)
-        {
-            WriteLineColored("Loading data...", ConsoleColor.DarkGray);
-            int totalItems = await getCount();
-
-            if (totalItems == 0)
-            {
-                Console.WriteLine("No pipelines found.");
-                return;
-            }
-
-            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
-            int currentPage = 1;
-
-            while (true)
-            {
-                Console.Clear();
-
-                var pipelineDetails = await getPage(currentPage, pageSize);
-
-                PrintPipelineDetails(pipelineDetails);
-
-                Console.WriteLine($"\nPage {currentPage} of {totalPages}");
-
-                WriteColored("[N]", ConsoleColor.Green);
-                Console.Write(" Next     ");
-
-                WriteColored("[P]", ConsoleColor.Cyan);
-                Console.Write(" Previous     ");
-
-                WriteColored("[B]", ConsoleColor.Red);
-                Console.WriteLine(" Back");
-
-                ConsoleKey key = Console.ReadKey(true).Key;
-
-                switch (key)
-                {
-                    case ConsoleKey.N:
-                        if (currentPage < totalPages)
-                            currentPage++;
-                        break;
-
-                    case ConsoleKey.P:
-                        if (currentPage > 1)
-                            currentPage--;
-                        break;
-
-                    case ConsoleKey.B:
-                        return;
-                }
-            }
-        }
-
-
-        public void PrintPipelineDetails(IEnumerable<dynamic> pipelines)
-        {
-            var data = pipelines.ToList();
-
-            if (!data.Any())
-            {
-                Console.WriteLine("No pipelines found.");
-                return;
-            }
-
-            int? currentPipelineId = null;
-
-            foreach (var row in data)
-            {
-                int pipelineId = (int)row.PipelineID;
-
-                // Print pipeline information when a new pipeline is encountered
-                if (currentPipelineId != pipelineId)
-                {
-                    if (currentPipelineId != null)
-                    {
-                        Console.WriteLine(new string('-', 55));
-                        Console.WriteLine();
-                    }
-                    currentPipelineId = pipelineId;
-
-                    //Console.WriteLine($"Pipeline: {row.PipelineName} (ID: {pipelineId})");
-                    Console.Write("Pipeline: ");
-                    WriteColored(row.PipelineName, ConsoleColor.DarkYellow);
-                    Console.Write($" (ID: {pipelineId}) \n");
-                    Console.WriteLine($"Project: {row.ProjectName} (ID: {row.ProjectID})");
-                    Console.WriteLine("Steps:");
-                }
-                
-                // A LEFT JOIN returns NULL when a pipeline has no steps
-                if (row.StepID != null)
-                {
-                    WriteLineColored(
-                        $"  {row.StepOrder}. {row.StepName} (ID: {row.StepID})",
-                        ConsoleColor.DarkGray
-                    );
-                }
-                else
-                {
-                    Console.WriteLine("  No steps assigned.");
-                }
-            }
-            Console.ResetColor();
-            Console.WriteLine(new string('=', 55));
-        }
+        
 
 
         public void PrintError(string message)
@@ -441,7 +334,7 @@ namespace pipeline_insights.UI
             }
         }
 
-        public string GetProjectStatusInput(string prompt)
+        public string GetProjectStatusInput(string prompt, bool allowEmpty)
         {
             while (true)
             {
@@ -451,7 +344,7 @@ namespace pipeline_insights.UI
                 {
                     return CultureInfo.InvariantCulture.TextInfo.ToTitleCase(input);
                 }
-                else if (string.IsNullOrWhiteSpace(input))
+                else if (string.IsNullOrWhiteSpace(input) && allowEmpty)
                 {
                     return "";
                 }
