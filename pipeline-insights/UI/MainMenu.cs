@@ -32,6 +32,13 @@
                     case 3:
                         await UsersMenu.RunLoop();
                         break;
+                    case 4:
+                        await RunHistoryMenu.RunLoop();
+                        break;
+                    case 5:
+                        break;
+                    case 6:
+                        return;
                 }
             }
         }
