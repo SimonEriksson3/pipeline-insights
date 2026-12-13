@@ -25,6 +25,13 @@ namespace pipeline_insights.UI
             Console.ResetColor();
         }
 
+        public void ClearConsole()
+        {
+            Console.Clear();
+            Console.Write("\x1b[3J");
+            Console.SetCursorPosition(0, 0);
+        }
+
         public void WriteColored(string text, ConsoleColor color)
         {
             Console.ForegroundColor = color;
@@ -46,7 +53,7 @@ namespace pipeline_insights.UI
             var result = await loadFunction();
 
             Console.ResetColor();
-            Console.Clear();
+            ClearConsole();
 
             return result;
         }
@@ -59,7 +66,7 @@ namespace pipeline_insights.UI
             var result = await loadFunction(page, pageSize);
 
             Console.ResetColor();
-            Console.Clear();
+            ClearConsole();
 
             return result;
         }
@@ -169,7 +176,7 @@ namespace pipeline_insights.UI
 
             while (true)
             {
-                Console.Clear();
+                ClearConsole();
 
                 var results = await LoadData(loadPage, currentPage, pageSize);
 

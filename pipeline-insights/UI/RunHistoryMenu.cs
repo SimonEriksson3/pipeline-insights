@@ -23,7 +23,7 @@ namespace pipeline_insights.UI
                 mh.DisplayMenu("Run History", menuItems);
                 int choice = mh.GetMenuSelection(menuItems.Length);
                 bool skipPause = false;
-                Console.Clear();
+                mh.ClearConsole();
                 switch (choice)
                 {
                     case 1:
@@ -47,7 +47,7 @@ namespace pipeline_insights.UI
 
                         int runId = selectedRun.RunId;
 
-                        Console.Clear();
+                        mh.ClearConsole();
                         var runInfo = await mh.LoadData(() => repository.GetRunInformation(runId));
                         var stepResults = await mh.LoadData(() => repository.GetStepResults(runId));
                         PrintRunInformation(runInfo);
@@ -66,7 +66,7 @@ namespace pipeline_insights.UI
                     Console.ReadKey();
                 }
 
-                Console.Clear();
+                mh.ClearConsole();
             }
         }
 
@@ -85,7 +85,7 @@ namespace pipeline_insights.UI
                 mh.DisplayMenu("Filter Run History", menuItems);
 
                 int choice = mh.GetMenuSelection(menuItems.Length);
-                Console.Clear();
+                mh.ClearConsole();
 
                 switch (choice)
                 {
@@ -104,7 +104,7 @@ namespace pipeline_insights.UI
                     case 4:
                         return;
                 }
-                Console.Clear();
+                mh.ClearConsole();
             }
         }
 
@@ -151,7 +151,7 @@ namespace pipeline_insights.UI
             if (string.IsNullOrEmpty(selectedResult))
                 return;
 
-            Console.Clear();
+            mh.ClearConsole();
 
             await mh.Paginate(
                 (page, pageSize) => repository.GetRunHistoryByResult(

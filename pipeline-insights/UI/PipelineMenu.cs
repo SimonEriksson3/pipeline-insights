@@ -28,7 +28,7 @@ namespace pipeline_insights.UI
                 mh.DisplayMenu("Pipelines", menuItems);
                 int choice = mh.GetMenuSelection(menuItems.Length);
                 bool skipPause = false;
-                Console.Clear();
+                mh.ClearConsole();
                 switch (choice)
                 {
                     case 1:
@@ -63,7 +63,7 @@ namespace pipeline_insights.UI
                     Console.WriteLine("Press any key to continue..");
                     Console.ReadKey();
                 }
-                Console.Clear();
+                mh.ClearConsole();
             }
         }
 
@@ -266,7 +266,7 @@ namespace pipeline_insights.UI
             };
             while (true)
             {
-                Console.Clear();
+                mh.ClearConsole();
                 mh.DisplayMenu($"Manage steps for pipeline '{pipeline.Name}'", menuItems);
 
                 int choice = mh.GetMenuSelection(menuItems.Length);
@@ -550,7 +550,7 @@ namespace pipeline_insights.UI
 
             while (true)
             {
-                Console.Clear();
+                mh.ClearConsole();    
 
                 var pipelineDetails = await getPage(currentPage, pageSize);
 
@@ -589,7 +589,7 @@ namespace pipeline_insights.UI
                             }
                             continue;
                         case ConsoleKey.B:
-                            Console.Clear();
+                            mh.ClearConsole();
                             return;
 
                         default:

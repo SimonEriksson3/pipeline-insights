@@ -28,7 +28,7 @@ namespace pipeline_insights.UI
                 mh.DisplayMenu("Projects", menuItems);
                 int choice = mh.GetMenuSelection(menuItems.Length);
                 bool skipPause = false;
-                Console.Clear();
+                mh.ClearConsole();
                 switch (choice)
                 {
                     case 1:
@@ -59,7 +59,7 @@ namespace pipeline_insights.UI
                     Console.WriteLine("Press any key to continue..");
                     Console.ReadKey();
                 }
-                Console.Clear();
+                mh.ClearConsole();
             }
         }
 
@@ -79,7 +79,7 @@ namespace pipeline_insights.UI
             Project project = new Project
             {
                 Name = mh.GetStringInput("Enter the name of the new project"),
-                Status = mh.GetProjectStatusInput("Enter the status of the new project")
+                Status = mh.GetProjectStatusInput("Enter the status of the new project", allowEmpty: false)
             };
             if (mh.GetConfirmation("Are you sure you want to create this project?"))
             {
@@ -117,9 +117,9 @@ namespace pipeline_insights.UI
 
             if (projectToUpdate == null)
                 return;
-            string newName = mh.GetStringInput($"Enter new name for project '{projectToUpdate.Name}' (leave blank to keep current)", true);
+            string newName = mh.GetStringInput($"Enter new name for project '{projectToUpdate.Name}' (leave blank to keep current)", allowEmpty: true);
             Console.WriteLine($"\nCurrent status: {projectToUpdate.Status}");
-            string newStatus = mh.GetProjectStatusInput($"Enter new status for project '{projectToUpdate.Name}' or leave blank to keep current");
+            string newStatus = mh.GetProjectStatusInput($"Enter new status for project '{projectToUpdate.Name}' or leave blank to keep current", allowEmpty: true);
             if (!string.IsNullOrWhiteSpace(newName))
                 projectToUpdate.Name = newName;
             if (!string.IsNullOrWhiteSpace(newStatus))

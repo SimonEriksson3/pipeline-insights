@@ -20,7 +20,7 @@
 
                 mh.DisplayMenu("Pipeline Insights", menuItems);
                 int choice = mh.GetMenuSelection(menuItems.Length);
-                Console.Clear();
+                mh.ClearConsole();
                 switch (choice)
                 {
                     case 1:
@@ -36,6 +36,7 @@
                         await RunHistoryMenu.RunLoop();
                         break;
                     case 5:
+                        await StatisticsMenu.RunLoop();
                         break;
                     case 6:
                         return;

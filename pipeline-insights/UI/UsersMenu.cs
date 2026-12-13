@@ -28,7 +28,7 @@ namespace pipeline_insights.UI
                 mh.DisplayMenu("Users", menuItems);
                 int choice = mh.GetMenuSelection(menuItems.Length);
                 bool skipPause = false;
-                Console.Clear();
+                mh.ClearConsole();
                 switch (choice)
                 {
                     case 1:
@@ -64,7 +64,7 @@ namespace pipeline_insights.UI
                     Console.ReadKey();
                 }
 
-                Console.Clear();
+                mh.ClearConsole();
             }
         }
 
@@ -82,7 +82,7 @@ namespace pipeline_insights.UI
                 Console.WriteLine("User not found.");
                 return;
             }
-            Console.Clear(); 
+            mh.ClearConsole(); 
             while (true)
             {
                 var menuItems = new (string Key, string Title, string Desc)[]
@@ -95,7 +95,7 @@ namespace pipeline_insights.UI
                 mh.DisplayMenu($"Manage Projects for {targetUser.Username}", menuItems);
                 int choice = mh.GetMenuSelection(menuItems.Length);
                 bool skipPause = false;
-                Console.Clear();
+                mh.ClearConsole();
 
                 switch (choice)
                 {
@@ -125,7 +125,7 @@ namespace pipeline_insights.UI
                     Console.WriteLine("Press any key to continue..");
                     Console.ReadKey();
                 }
-                Console.Clear();
+                mh.ClearConsole();
             }
         }
 
