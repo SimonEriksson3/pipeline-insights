@@ -14,10 +14,10 @@ namespace pipeline_insights.UI
             {
                 var menuItems = new (string Key, string Title, string Desc)[]
                 {
-                    ("1", "Project Stats",  "View project and pipeline statistics"),
-                    ("2", "Pipeline Stats", "View pipeline execution statistics"),
-                    ("3", "Run Stats",      "View run results and performance"),
-                    ("4", "Step Stats",     "View step performance statistics"),
+                    ("1", "Project Statistics",  "View project and pipeline statistics"),
+                    ("2", "Pipeline Statistics", "View pipeline execution statistics"),
+                    ("3", "Run Statistics",      "View run results and performance"),
+                    ("4", "Step Statistics",     "View step performance statistics"),
                     ("5", "Back",           "Return to the main menu")
                 };
 

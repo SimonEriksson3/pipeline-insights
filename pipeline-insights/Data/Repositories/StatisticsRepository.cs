@@ -69,9 +69,9 @@ namespace pipeline_insights.Data.Repositories
                 SELECT COUNT(rh.run_id) AS TotalRuns, 
                 COUNT(CASE WHEN rh.result = ""SUCCESS"" THEN 1 END) AS SuccessfulRuns,
                 COUNT(CASE WHEN rh.result = ""FAILED"" THEN 1 END) AS FailedRuns,
-                ROUND(AVG(rh.run_time), 1) AS AverageRunTime,
-                MIN(rh.run_time) AS FastestRun,
-                MAX(rh.run_time) AS SlowestRun
+                CONCAT(ROUND(AVG(rh.run_time), 1), 's') AS AverageRunTime,
+                CONCAT(MIN(rh.run_time), 's') AS FastestRun,
+                CONCAT(MAX(rh.run_time), 's') AS SlowestRun
                 FROM RunHistory AS rh
             ";
 

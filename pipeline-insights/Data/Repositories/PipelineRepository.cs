@@ -164,7 +164,7 @@ namespace pipeline_insights.Data.Repositories
         public async Task<int> UpdateStep(PipelineStep step)
         {
             const string sql = @"
-               Update PipelineSteps AS s
+               UPDATE PipelineSteps AS s
                SET s.step_name = @StepName, s.step_order = @StepOrder
                WHERE s.step_id = @StepId;";
 

@@ -274,7 +274,6 @@ namespace pipeline_insights.UI
                 switch (choice)
                 {
                     case 1:
-                        
                         PrintPipelineAndTarget(pipeline);
                         PrintSteps(await repository.GetStepsForPipeline(pipeline));
                         break;
