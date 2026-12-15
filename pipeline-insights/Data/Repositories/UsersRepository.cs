@@ -81,7 +81,7 @@ namespace pipeline_insights.Data.Repositories
         public async Task<int> UpdateUser(User user)
         {
             const string sql = @"
-                UPDATE Users AS s 
+                UPDATE Users AS s
                 SET s.email = @Email, 
                 s.username = @Username 
                 WHERE s.user_id = @UserId";
