@@ -6,6 +6,8 @@ namespace pipeline_insights
     {
         static async Task Main(string[] args)
         {
+            MenuHelper mh = new MenuHelper();
+            mh.ClearConsole();
             Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
             await MainMenu.RunLoop();
         }
